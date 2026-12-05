@@ -20,12 +20,13 @@ std::unique_ptr<icu::RegexPattern> CompilePattern(const QString &pattern) {
 		return nullptr;
 	}
 	auto status = U_ZERO_ERROR;
-	return std::unique_ptr<icu::RegexPattern>(icu::RegexPattern::compile(
+	auto compiled = std::unique_ptr<icu::RegexPattern>(icu::RegexPattern::compile(
 		icu::UnicodeString(
 			reinterpret_cast<const UChar*>(pattern.constData()),
-			pattern.size()),
+			int(pattern.size())),
 		0,
 		status));
+	return U_SUCCESS(status) ? std::move(compiled) : nullptr;
 }
 
 bool MatchesPattern(const QString &name, const QString &expression) {
@@ -40,7 +41,7 @@ bool MatchesPattern(const QString &name, const QString &expression) {
 	}
 	const auto text = icu::UnicodeString(
 		reinterpret_cast<const UChar*>(name.constData()),
-		name.size());
+		int(name.size()));
 	auto status = U_ZERO_ERROR;
 	const auto matcher = std::unique_ptr<icu::RegexMatcher>(
 		pattern->matcher(text, status));

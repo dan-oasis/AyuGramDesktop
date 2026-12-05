@@ -155,11 +155,21 @@ jobs:
           if errorlevel 1 exit /b 1
 
       - name: Compile Windows executables
+        id: compile_windows
         shell: cmd
         working-directory: TBuild/tdesktop
         run: |
-          cmake --build out --config Debug --parallel 2 -- -k 0
+          python -u Telegram/build/ci_compile_windows.py
           if errorlevel 1 exit /b 1
+
+      - name: Upload compiler diagnostics
+        if: ${{ always() && steps.compile_windows.outcome == 'failure' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mTelegram-build-diagnostics-${{ github.run_number }}
+          path: TBuild/tdesktop/build-diagnostics/
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Collect binaries and source identity
         run: |

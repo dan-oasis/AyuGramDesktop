@@ -6,11 +6,12 @@
 // Copyright @Radolyn, 2026
 #include "ayu/ayu_lang.h"
 
-#include "qjsondocument.h"
 #include "lang/lang_instance.h"
 #include "settings.h"
 
 #include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QRegularExpression>
 
 // hard-coded languages
